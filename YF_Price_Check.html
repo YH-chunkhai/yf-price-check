@@ -67,7 +67,7 @@ h3 { margin-bottom: 18px; color: var(--navy); font-size: 16px; }
 .stat-card strong { color: var(--navy); font-size: 20px; letter-spacing: -.03em; }
 .stat-card:last-child strong { font-size: 15px; }
 .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 2px 6px rgb(20 39 65 / 3%); }
-.filter-head { display: flex; gap: 10px; padding: 16px 18px 12px; }
+.filter-head { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 18px 12px; }
 .search-wrap { position: relative; flex: 1; min-width: 180px; }
 .search-wrap input { padding-left: 39px; }
 .search-icon { position: absolute; top: 0; left: 13px; display: grid; place-items: center; height: 42px; color: #75859a; font-size: 23px; line-height: 1; }
@@ -320,6 +320,12 @@ input::placeholder { color: #a1acb9; }
               <span class="search-icon" aria-hidden="true">⌕</span>
               <input id="search-input" type="search" placeholder="Type part of a word or item code…">
               <small class="search-hint">Partial matches · repeated terms must occur separately</small>
+            </div>
+            <div class="search-wrap">
+              <label class="sr-only" for="search-input-secondary">Add another search filter</label>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="search-input-secondary" type="search" placeholder="Add another keyword to narrow results…">
+              <small class="search-hint">Results must match both searches</small>
             </div>
             <details class="field-picker">
               <summary>Search fields <span id="field-count" class="count-pill">3</span></summary>
@@ -1321,13 +1327,14 @@ function itemMatchesSearch(item, term, keys) {
 
 function getVisibleItems() {
   const term = byId("search-input").value.trim();
+  const secondTerm = byId("search-input-secondary").value.trim();
   const keys = $$("#field-options input:checked").map((input) => input.value);
   const group = byId("group-filter").value;
   const visibility = byId("visibility-filter").value;
   const priceFilter = byId("price-filter").value;
   return state.items.filter((item) => {
     const count = priceCount(item);
-    if (!itemMatchesSearch(item, term, keys)) return false;
+    if (!itemMatchesSearch(item, term, keys) || !itemMatchesSearch(item, secondTerm, keys)) return false;
     if (group && item.material_group !== group) return false;
     if (visibility === "active" && item.is_hidden) return false;
     if (visibility === "hidden" && !item.is_hidden) return false;
@@ -1857,6 +1864,7 @@ function bindEvents() {
   });
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => setActiveTab(tab.dataset.tab)));
   byId("search-input").addEventListener("input", renderItems);
+  byId("search-input-secondary").addEventListener("input", renderItems);
   byId("group-filter").addEventListener("change", renderItems);
   byId("visibility-filter").addEventListener("change", renderItems);
   byId("price-filter").addEventListener("change", renderItems);
@@ -1875,6 +1883,7 @@ function bindEvents() {
   });
   byId("clear-filters").addEventListener("click", () => {
     byId("search-input").value = "";
+    byId("search-input-secondary").value = "";
     byId("group-filter").value = "";
     byId("visibility-filter").value = "active";
     byId("price-filter").value = "all";
