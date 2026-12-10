@@ -1533,6 +1533,7 @@ async function openItemDetails(itemId) {
     ["Additional description", item.description_2 || "—"],
     ["Material group", item.material_group || "—"],
     ["Base unit", item.base_uom || "—"],
+    ["Theoretical weight", item.attributes?.["^Theoretical Weight"] || "—"],
     ["Inventory", item.inventory || "—"],
     ["Unit Price (reference)", money(item.unit_price) || "Not set"],
   ].forEach(([label, value]) => {
